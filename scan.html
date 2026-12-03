@@ -58,6 +58,16 @@ input::placeholder{color:#7d6a5b}input:focus{border-color:var(--gold);outline:no
 .rl button{background:var(--gold);color:#2a1a08;font-weight:700;border-radius:12px;padding:10px 14px}.rl button:disabled{background:var(--sf);color:#7d6a5b}
 .emp{text-align:center;color:var(--mu);padding:26px 0}
 
+/* تبويب الزبائن */
+#custBox input{margin-bottom:6px}
+.cr{background:var(--sf);border:1px solid var(--ln);border-radius:16px;margin-top:10px;overflow:hidden}
+.ch{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.av2{width:42px;height:42px;border-radius:50%;background:var(--gold);color:#2a1a08;display:grid;place-items:center;font-weight:700;flex:none}
+.ch .nm small{color:var(--mu);direction:ltr;display:inline-block}.ch .nm em{display:block;font-style:normal;color:var(--gold);font-size:12px}
+.cd{padding:4px 14px 14px;border-top:1px solid var(--ln)}.cd h4{margin:12px 0 4px;font-size:14px;color:var(--mu);font-weight:600}
+.lt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px;flex-wrap:wrap}.lt small{color:var(--mu)}
+.lt input.dt{width:auto;padding:6px 8px;font-size:14px;margin:0}.lt .sv{background:var(--gold);color:#2a1a08;border-radius:10px;padding:6px 12px;font-weight:700}
+.gp{color:var(--ok)}.gm{color:var(--bad)}.cd .op{width:100%;margin-top:12px}
 </style></head><body><div class="w">
 
 <div id="login" class="card"><img src="images/luca-logo.png" alt="LUCA"><h2>كاشير لوكا</h2><p>سجّل دخولك بحساب الكاشير</p>
@@ -65,7 +75,9 @@ input::placeholder{color:#7d6a5b}input:focus{border-color:var(--gold);outline:no
 <button class="pri" id="in">دخول</button><div class="err" id="le"></div></div>
 
 <div id="app" class="hid">
- <div class="bar"><img src="images/luca-logo.png" alt=""><h1>نقاط الزبائن</h1><button class="ib" id="out">خروج</button></div>
+ <div class="bar"><img src="images/luca-logo.png" alt=""><h1>نقاط الزبائن</h1><button class="ib hid" id="lst">الزبائن</button><button class="ib" id="out">خروج</button></div>
+
+ <div id="custBox" class="hid"><input id="cq" placeholder="ابحث بالاسم أو رقم الموبايل"><div id="cl"></div></div>
 
  <div id="scanBox">
   <div class="vf"><div id="reader"></div><i></i><i></i><i></i><i></i>
@@ -98,7 +110,7 @@ input::placeholder{color:#7d6a5b}input:focus{border-color:var(--gold);outline:no
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,getDocs,collection,query,where,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,doc,getDoc,getDocs,collection,query,where,orderBy,limit,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAbfu5_nrZ2E_06eNYeYk7RL0SwLtzhCTk",authDomain:"luca-cafe.firebaseapp.com",projectId:"luca-cafe",appId:"1:576729730989:web:80ea8d4395c1de91189b24"});
 const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* === الإعدادات: لازم تطابق صفحة الزبون === */
@@ -139,7 +151,8 @@ const norm=p=>{p=p.replace(/\D/g,"");if(p.startsWith("00"))p=p.slice(2);if(p.sta
 $("#in").onclick=async()=>{$("#le").textContent="";try{await signInWithEmailAndPassword(auth,$("#em").value,$("#pw").value)}catch{$("#le").textContent="الإيميل أو كلمة السر غلط"}};
 $("#pw").onkeydown=e=>{if(e.key==="Enter")$("#in").click()};
 $("#out").onclick=()=>{stopCam();signOut(auth)};
-onAuthStateChanged(auth,u=>{$("#login").classList.toggle("hid",!!u);$("#app").classList.toggle("hid",!u)});
+onAuthStateChanged(auth,u=>{$("#login").classList.toggle("hid",!!u);$("#app").classList.toggle("hid",!u);
+ $("#lst").classList.toggle("hid",!isAdm());if(!isAdm()&&lstOpen)view("scan")});
 async function startCam(){try{if(!scanner)scanner=new Html5Qrcode("reader");
  await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},t=>{if(t.startsWith("LUCAR:"))load(t.split(":")[1],true);else if(t.startsWith("LUCA:"))load(t.slice(5))});$("#ph0").classList.add("hid")}
  catch{$("#err").textContent="ما اشتغلت الكاميرا. اسمح للمتصفح باستخدامها أو ابحث برقم الموبايل."}}
@@ -191,4 +204,44 @@ async function apply(delta,extra){const ref=doc(db,"customers",uid);$("#add").di
 $("#add").onclick=()=>{const a=parseFloat(amtS);apply(Math.floor(a*POINTS_PER_JD),{type:"earn",amount:a})};
 $("#use").onclick=()=>{const r=redN;apply(-r,{type:"redeem",discount:r/PTS_PER_DISCOUNT_JD})};
 $("#next").onclick=()=>{uid=null;$("#cus").classList.add("hid");$("#scanBox").classList.remove("hid");$("#ph").value="";amtS="";redN=0;$("#err").textContent="";startCam()};
+
+/* === تبويب الزبائن === */
+const ADMIN="mohammadotoom980@gmail.com",isAdm=()=>!!auth.currentUser&&auth.currentUser.email===ADMIN;
+const fd=t=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Amman"}).format(new Date(t));
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let custs=[],lstOpen=false;
+function view(v){lstOpen=v==="list";$("#custBox").classList.toggle("hid",!lstOpen);$("#lst").textContent=lstOpen?"رجوع":"الزبائن";
+ if(lstOpen){stopCam();$("#scanBox").classList.add("hid");$("#cus").classList.add("hid")}
+ else if(uid)$("#cus").classList.remove("hid");else $("#scanBox").classList.remove("hid")}
+$("#lst").onclick=()=>{if(lstOpen)view("scan");else{view("list");loadCusts()}};
+async function loadCusts(){const b=$("#cl");b.innerHTML='<div class="emp">جاري التحميل…</div>';
+ try{const s=await getDocs(collection(db,"customers"));custs=s.docs.map(x=>({id:x.id,...x.data()}));drawC()}
+ catch{b.innerHTML='<div class="emp">ما قدرت أقرأ الزبائن</div>'}}
+function drawC(){const q=$("#cq").value.trim().toLowerCase(),dg=q.replace(/\D/g,""),b=$("#cl");
+ const rows=custs.map(c=>({c,L:live(c)})).filter(({c})=>!q||(c.name||"").toLowerCase().includes(q)||(dg&&String(c.phone||"").includes(norm(dg)))).sort((x,y)=>sum(y.L)-sum(x.L));
+ b.innerHTML=rows.length?rows.map(({c,L})=>{const soon=L.filter(x=>expOf(x.t)-Date.now()<=7*864e5);
+  return`<div class="cr" data-id="${c.id}"><div class="ch"><div class="av2">${esc((c.name||"?").trim().charAt(0))}</div><div class="nm"><b>${esc(c.name)}</b><small>${esc("0"+String(c.phone||"").slice(3))}</small>${soon.length?`<em>${sum(soon)} نقطة بتنتهي قريباً</em>`:""}</div><div class="pc"><strong>${sum(L)}</strong><span>نقطة</span></div></div><div class="cd hid"></div></div>`}).join(""):'<div class="emp">ما في زبائن</div>'}
+$("#cq").oninput=drawC;
+$("#cl").onclick=e=>{const h=e.target.closest(".ch");if(!h)return;const row=h.parentElement,d=row.querySelector(".cd");
+ if(!d.classList.contains("hid")){d.classList.add("hid");return}
+ detail(custs.find(x=>x.id===row.dataset.id),d)};
+async function detail(c,el){el.classList.remove("hid");el.innerHTML='<div class="emp">جاري التحميل…</div>';
+ const L=live(c),adm=isAdm();
+ let h="<h4>دفعات النقاط</h4>"+(L.length?L.map(x=>`<div class="lt"><span><b>${x.p}</b> نقطة · انكسبت ${fd(x.t)} · بتنتهي ${fd(expOf(x.t))}</span>${adm?`<span><input type="date" class="dt" value="${dk(x.t)}"> <button class="sv" data-t="${x.t}" data-p="${x.p}">حفظ</button></span>`:""}</div>`).join(""):'<div class="emp">ما في نقاط صالحة</div>');
+ try{const s=await getDocs(query(collection(db,"customers",c.id,"log"),orderBy("at","desc"),limit(15)));
+  h+="<h4>آخر العمليات</h4>"+(s.docs.length?s.docs.map(x=>{const d=x.data(),a=d.at?fd(d.at.toMillis()):"",
+   t=d.type==="earn"?"مشتريات "+d.amount+" د":d.type==="reward"?"استبدل "+d.reward:d.type==="expire"?"انتهاء صلاحية نقاط":d.type==="reset"?"تصفير":"خصم "+d.discount+" د";
+   return`<div class="lt"><span>${esc(t)}<small> · ${a}</small></span><b class="${d.points>0?"gp":"gm"}">${d.points>0?"+":""}${d.points}</b></div>`}).join(""):'<div class="emp">ما في عمليات</div>')}
+ catch{h+='<div class="emp">ما قدرت أقرأ السجل</div>'}
+ h+='<button class="gh op">فتح الزبون بالكاشير</button>';el.innerHTML=h;
+ el.querySelector(".op").onclick=()=>{view("scan");show(c.id,c)};
+ el.querySelectorAll(".sv").forEach(b=>b.onclick=()=>saveDate(c,b))}
+async function saveDate(c,btn){const inp=btn.parentElement.querySelector(".dt"),t0=+btn.dataset.t,p0=+btn.dataset.p;if(!inp.value)return;
+ const nt=new Date(inp.value+"T12:00:00+03:00").getTime();btn.disabled=true;
+ try{await runTransaction(db,async tx=>{const ref=doc(db,"customers",c.id),s=await tx.get(ref),d=s.data();
+   const L=Array.isArray(d.lots)?d.lots.map(x=>({t:x.t,p:x.p})):(d.points>0?[{t:LEGACY,p:d.points}]:[]);
+   const i=L.findIndex(x=>x.t===t0&&x.p===p0);if(i<0)throw new Error("gone");L[i].t=nt;
+   tx.update(ref,{lots:L,points:sum(L.filter(x=>x.p>0&&expOf(x.t)>Date.now()))})});
+  toast("تم تعديل التاريخ ✓");loadCusts()}
+ catch(e){toast("فشل التعديل ("+(e.code||e.message)+")");btn.disabled=false}}
 </script></body></html>
