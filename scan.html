@@ -156,7 +156,7 @@ $("#fg").onclick=async()=>{const le=$("#le"),em=$("#em").value.trim();le.style.c
 $("#pw").onkeydown=e=>{if(e.key==="Enter")$("#in").click()};
 $("#out").onclick=()=>{stopCam();signOut(auth)};
 onAuthStateChanged(auth,u=>{$("#login").classList.toggle("hid",!!u);$("#app").classList.toggle("hid",!u);
- $("#lst").classList.toggle("hid",!isAdm());if(!isAdm()&&lstOpen)view("scan")});
+ $("#lst").classList.toggle("hid",!u);if(!u&&lstOpen)view("scan")});
 async function startCam(){try{if(!scanner)scanner=new Html5Qrcode("reader");
  await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},t=>{if(t.startsWith("LUCAR:"))load(t.split(":")[1],true);else if(t.startsWith("LUCA:"))load(t.slice(5))});$("#ph0").classList.add("hid")}
  catch{$("#err").textContent="ما اشتغلت الكاميرا. اسمح للمتصفح باستخدامها أو ابحث برقم الموبايل."}}
