@@ -75,7 +75,12 @@ input::placeholder{color:#7d6a5b}input:focus{border-color:var(--gold);outline:no
 <button class="pri" id="in">دخول</button><button class="gh" id="fg" style="width:100%;margin-top:10px">نسيت كلمة السر؟</button><div class="err" id="le"></div></div>
 
 <div id="app" class="hid">
- <div class="bar"><img src="images/luca-logo.png" alt=""><h1>نقاط الزبائن</h1><button class="ib hid" id="lst">الزبائن</button><button class="ib" id="out">خروج</button></div>
+ <div class="bar"><img src="images/luca-logo.png" alt=""><h1>نقاط الزبائن</h1><button class="ib hid" id="stf">الكاشير</button><button class="ib hid" id="lst">الزبائن</button><button class="ib" id="out">خروج</button></div>
+
+ <div id="stfBox" class="hid card"><b>إضافة حساب كاشير</b>
+  <input id="se" type="email" placeholder="إيميل الكاشير الجديد" style="margin-top:10px"><input id="sp" type="text" placeholder="كلمة السر (6 أحرف على الأقل)" style="margin-top:8px">
+  <button class="pri" id="sadd">إنشاء حساب كاشير</button><div class="err" id="sme"></div>
+  <div class="cd" style="padding:0;border:0"><h4>الكاشير المضافين من هون</h4></div><div id="sl"></div></div>
 
  <div id="custBox" class="hid"><input id="cq" placeholder="ابحث بالاسم أو رقم الموبايل"><div id="cl"></div></div>
 
@@ -109,9 +114,9 @@ input::placeholder{color:#7d6a5b}input:focus{border-color:var(--gold);outline:no
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,getDocs,collection,query,where,orderBy,limit,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const app=initializeApp({apiKey:"AIzaSyAbfu5_nrZ2E_06eNYeYk7RL0SwLtzhCTk",authDomain:"luca-cafe.firebaseapp.com",projectId:"luca-cafe",appId:"1:576729730989:web:80ea8d4395c1de91189b24"});
+import{getAuth,signInWithEmailAndPassword,sendPasswordResetEmail,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,getDoc,getDocs,collection,query,where,orderBy,limit,runTransaction,serverTimestamp,setDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const CFG={apiKey:"AIzaSyAbfu5_nrZ2E_06eNYeYk7RL0SwLtzhCTk",authDomain:"luca-cafe.firebaseapp.com",projectId:"luca-cafe",appId:"1:576729730989:web:80ea8d4395c1de91189b24"};const app=initializeApp(CFG);const auth2=getAuth(initializeApp(CFG,"sec"));
 const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* === الإعدادات: لازم تطابق صفحة الزبون === */
 const POINTS_PER_JD=1;        // كل دينار = 1 نقطة
@@ -148,7 +153,7 @@ async function logSheet(r){
 }
 const toast=m=>{const t=$("#t");t.textContent=m;t.classList.remove("hid");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add("hid"),3500)};
 const norm=p=>{p=p.replace(/\D/g,"");if(p.startsWith("00"))p=p.slice(2);if(p.startsWith("0"))p="962"+p.slice(1);return p};
-$("#in").onclick=async()=>{$("#le").textContent="";try{await signInWithEmailAndPassword(auth,$("#em").value,$("#pw").value)}catch{$("#le").textContent="الإيميل أو كلمة السر غلط"}};
+$("#in").onclick=async()=>{$("#le").textContent="";try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch{$("#le").textContent="الإيميل أو كلمة السر غلط"}};
 $("#fg").onclick=async()=>{const le=$("#le"),em=$("#em").value.trim();le.style.color="";
  if(!em){le.textContent="اكتب الإيميل فوق أول، وبعدين اضغط نسيت كلمة السر";return}
  try{await sendPasswordResetEmail(auth,em);le.style.color="var(--ok)";le.textContent="إذا الإيميل مسجل رح توصلك رسالة لإعادة تعيين كلمة السر. شوف الـ Spam كمان."}
@@ -156,7 +161,7 @@ $("#fg").onclick=async()=>{const le=$("#le"),em=$("#em").value.trim();le.style.c
 $("#pw").onkeydown=e=>{if(e.key==="Enter")$("#in").click()};
 $("#out").onclick=()=>{stopCam();signOut(auth)};
 onAuthStateChanged(auth,u=>{$("#login").classList.toggle("hid",!!u);$("#app").classList.toggle("hid",!u);
- $("#lst").classList.toggle("hid",!u);if(!u&&lstOpen)view("scan")});
+ $("#lst").classList.toggle("hid",!u);$("#stf").classList.toggle("hid",!isAdm());if((!u&&lstOpen)||(!isAdm()&&stfOpen))view("scan")});
 async function startCam(){try{if(!scanner)scanner=new Html5Qrcode("reader");
  await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},t=>{if(t.startsWith("LUCAR:"))load(t.split(":")[1],true);else if(t.startsWith("LUCA:"))load(t.slice(5))});$("#ph0").classList.add("hid")}
  catch{$("#err").textContent="ما اشتغلت الكاميرا. اسمح للمتصفح باستخدامها أو ابحث برقم الموبايل."}}
@@ -213,9 +218,10 @@ $("#next").onclick=()=>{uid=null;$("#cus").classList.add("hid");$("#scanBox").cl
 const ADMIN="mohammadotoom980@gmail.com",isAdm=()=>!!auth.currentUser&&auth.currentUser.email===ADMIN;
 const fd=t=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Amman"}).format(new Date(t));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let custs=[],lstOpen=false;
-function view(v){lstOpen=v==="list";$("#custBox").classList.toggle("hid",!lstOpen);$("#lst").textContent=lstOpen?"رجوع":"الزبائن";
- if(lstOpen){stopCam();$("#scanBox").classList.add("hid");$("#cus").classList.add("hid")}
+let custs=[],lstOpen=false,stfOpen=false;
+function view(v){lstOpen=v==="list";stfOpen=v==="stf";$("#custBox").classList.toggle("hid",!lstOpen);$("#stfBox").classList.toggle("hid",!stfOpen);
+ $("#lst").textContent=lstOpen?"رجوع":"الزبائن";$("#stf").textContent=stfOpen?"رجوع":"الكاشير";
+ if(lstOpen||stfOpen){stopCam();$("#scanBox").classList.add("hid");$("#cus").classList.add("hid")}
  else if(uid)$("#cus").classList.remove("hid");else $("#scanBox").classList.remove("hid")}
 $("#lst").onclick=()=>{if(lstOpen)view("scan");else{view("list");loadCusts()}};
 async function loadCusts(){const b=$("#cl");b.innerHTML='<div class="emp">جاري التحميل…</div>';
@@ -248,4 +254,25 @@ async function saveDate(c,btn){const inp=btn.parentElement.querySelector(".dt"),
    tx.update(ref,{lots:L,points:sum(L.filter(x=>x.p>0&&expOf(x.t)>Date.now()))})});
   toast("تم تعديل التاريخ ✓");loadCusts()}
  catch(e){toast("فشل التعديل ("+(e.code||e.message)+")");btn.disabled=false}}
+
+/* === إدارة حسابات الكاشير (للأدمن فقط) === */
+$("#stf").onclick=()=>{if(!isAdm())return;if(stfOpen)view("scan");else{view("stf");loadStaff()}};
+async function loadStaff(){const b=$("#sl");b.innerHTML='<div class="emp">جاري التحميل…</div>';
+ try{const q=await getDocs(collection(db,"staff"));
+  b.innerHTML=q.docs.length?q.docs.map(x=>`<div class="lt"><span>${esc(x.id)}</span><button class="sv" data-e="${esc(x.id)}" style="background:var(--bad)">إزالة</button></div>`).join(""):'<div class="emp">ما في كاشير مضاف من هون</div>';
+  b.querySelectorAll("button[data-e]").forEach(k=>k.onclick=async()=>{if(!confirm("إزالة صلاحية الكاشير عن "+k.dataset.e+"؟"))return;
+   try{await deleteDoc(doc(db,"staff",k.dataset.e));toast("انشالت الصلاحية ✓");loadStaff()}catch(e){toast("فشلت الإزالة ("+(e.code||e.message)+")")}})}
+ catch{b.innerHTML='<div class="emp">ما قدرت أقرأ القائمة (تأكد من تحديث القواعد)</div>'}}
+$("#sadd").onclick=async()=>{if(!isAdm())return;const m=$("#sme"),e=$("#se").value.trim().toLowerCase(),p=$("#sp").value;m.style.color="";m.textContent="";
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){m.textContent="اكتب إيميل صحيح";return}
+ const btn=$("#sadd");btn.disabled=true;let existed=false;
+ try{
+  try{if(p.length<6){m.textContent="كلمة السر 6 أحرف على الأقل";return}
+   await createUserWithEmailAndPassword(auth2,e,p);await signOut(auth2)}
+  catch(x){if(/email-already/.test(x.code||""))existed=true;else throw x}
+  await setDoc(doc(db,"staff",e),{email:e,at:serverTimestamp(),by:auth.currentUser.email});
+  m.style.color="var(--ok)";m.textContent=existed?"الحساب موجود من قبل، انضافت له صلاحية الكاشير (كلمة سره ما تغيّرت)":"انعمل الحساب وانضافت الصلاحية ✓";
+  $("#se").value=$("#sp").value="";loadStaff()}
+ catch(x){m.textContent=/weak/.test(x.code||"")?"كلمة السر ضعيفة":/invalid-email/.test(x.code||"")?"الإيميل مش مكتوب صح":/network/.test(x.code||"")?"تأكد من الإنترنت":"فشلت العملية ("+(x.code||x.message)+")"}
+ finally{btn.disabled=false}};
 </script></body></html>
