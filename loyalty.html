@@ -35,18 +35,22 @@ ul{list-style:none;padding:0;margin:8px 0;font-size:14px}li{display:flex;justify
 </style></head><body>
 <div class="c" id="auth"><img class="l" src="images/luca-logo.png" alt="LUCA"><h1>نقاط لوكا</h1>
 <div id="nameBox" class="hid"><input id="name" placeholder="الاسم" style="direction:rtl"></div>
-<input id="phone" type="tel" placeholder="رقم الموبايل 07XXXXXXXX"><input id="pass" type="password" placeholder="كلمة السر (6 أحرف على الأقل)">
-<button id="go">دخول</button><button class="g" id="sw">ما عندي حساب؟ سجّل جديد</button><div class="err" id="err"></div></div>
+<div id="emailBox" class="hid"><input id="email" type="email" placeholder="الإيميل (لاستعادة كلمة السر)"></div>
+<input id="phone" type="text" placeholder="رقم الموبايل أو الإيميل"><input id="pass" type="password" placeholder="كلمة السر (6 أحرف على الأقل)">
+<button id="go">دخول</button><button class="g" id="fgt">نسيت كلمة السر؟</button><button class="g" id="sw">ما عندي حساب؟ سجّل جديد</button><div class="err" id="err"></div></div>
 <div class="c hid" id="acc"><img class="l" src="images/luca-logo.png" alt="LUCA"><h1 id="hi"></h1>
 <div class="pts"><b id="pts">0</b>نقطة</div><div id="wn" class="wn hid"></div><div id="qr"></div><p style="text-align:center;font-size:13px;color:var(--mut)">أعرض الكود للكاشير عند الدفع</p>
 <div class="rw"><h3>المكافآت 🎁</h3><div class="bar"><i id="bar"></i></div><p id="nxt" style="text-align:center;font-size:13px;color:var(--mut);margin:0 0 6px"></p><div class="rs" id="rw"></div></div>
 <h3 style="margin:16px 0 0;font-size:15px">آخر العمليات</h3><ul id="log"></ul>
-<button class="g" id="out">تسجيل خروج</button><button class="g" onclick="location.href='./'">رجوع للمنيو</button></div>
+<button class="g hid" id="ae">أضف إيميل لاستعادة كلمة السر</button><button class="g" id="out">تسجيل خروج</button><button class="g" onclick="location.href='./'">رجوع للمنيو</button></div>
+<div class="c hid" id="vf"><img class="l" src="images/luca-logo.png" alt="LUCA"><h1>أكّد إيميلك</h1>
+<p id="vfm" style="text-align:center;font-size:14px;color:var(--mut);line-height:1.7"></p>
+<button id="vfc">أكدت الإيميل، دخّلني</button><button class="g" id="vfr">أعد إرسال الرسالة</button><button class="g" id="vfo">تسجيل خروج</button><div class="err" id="vfe"></div></div>
 <div class="sh hid" id="sh"><div id="shc"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,verifyBeforeUpdateEmail,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,doc,setDoc,onSnapshot,collection,query,orderBy,limit,where,addDoc,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAbfu5_nrZ2E_06eNYeYk7RL0SwLtzhCTk",authDomain:"luca-cafe.firebaseapp.com",projectId:"luca-cafe",appId:"1:576729730989:web:80ea8d4395c1de91189b24"});
 const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
@@ -97,16 +101,38 @@ closeSheet();
 let reg=false,unsub=[];
 const norm=p=>{p=p.replace(/\D/g,"");if(p.startsWith("00"))p=p.slice(2);if(p.startsWith("0"))p="962"+p.slice(1);return p};
 const mail=p=>norm(p)+"@luca-loyalty.app";
-$("#sw").onclick=()=>{reg=!reg;$("#nameBox").classList.toggle("hid",!reg);$("#go").textContent=reg?"إنشاء حساب":"دخول";$("#sw").textContent=reg?"عندي حساب؟ دخول":"ما عندي حساب؟ سجّل جديد";$("#err").textContent=""};
-$("#go").onclick=async()=>{const e=$("#err");e.textContent="";const ph=$("#phone").value,pw=$("#pass").value,nm=$("#name").value.trim();
- if(norm(ph).length<11){e.textContent="اكتب رقم موبايل صحيح";return}
- try{if(reg){if(!nm){e.textContent="اكتب اسمك";return}
-  const u=await createUserWithEmailAndPassword(auth,mail(ph),pw);
-  await setDoc(doc(db,"customers",u.user.uid),{name:nm,phone:norm(ph),points:0,createdAt:serverTimestamp()})}
- else await signInWithEmailAndPassword(auth,mail(ph),pw)}
- catch(x){const c=x.code||"";e.textContent=/email-already/.test(c)?"هذا الرقم مسجل، اضغط دخول":/invalid-cred|wrong-pass|user-not/.test(c)?"الرقم أو كلمة السر غلط":/weak/.test(c)?"كلمة السر ضعيفة (6 أحرف على الأقل)":"صار خطأ، جرب مرة ثانية"}};
+$("#sw").onclick=()=>{reg=!reg;$("#nameBox").classList.toggle("hid",!reg);$("#emailBox").classList.toggle("hid",!reg);$("#fgt").classList.toggle("hid",reg);$("#phone").placeholder=reg?"رقم الموبايل 07XXXXXXXX":"رقم الموبايل أو الإيميل";$("#err").style.color="";$("#go").textContent=reg?"إنشاء حساب":"دخول";$("#sw").textContent=reg?"عندي حساب؟ دخول":"ما عندي حساب؟ سجّل جديد";$("#err").textContent=""};
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+$("#go").onclick=async()=>{const e=$("#err");e.style.color="";e.textContent="";const ph=$("#phone").value.trim(),pw=$("#pass").value,nm=$("#name").value.trim(),em=$("#email").value.trim().toLowerCase();
+ try{if(reg){
+   if(!nm){e.textContent="اكتب اسمك";return}
+   if(norm(ph).length<11){e.textContent="اكتب رقم موبايل صحيح";return}
+   if(!EM.test(em)){e.textContent="اكتب إيميل صحيح";return}
+   const u=await createUserWithEmailAndPassword(auth,em,pw);
+   await setDoc(doc(db,"customers",u.user.uid),{name:nm,phone:norm(ph),email:em,points:0,createdAt:serverTimestamp()});
+   try{await sendEmailVerification(u.user)}catch{}}
+  else{let lg;
+   if(ph.includes("@")){lg=ph.toLowerCase();if(!EM.test(lg)){e.textContent="الإيميل مش مكتوب صح";return}}
+   else{if(norm(ph).length<11){e.textContent="اكتب رقم موبايل أو إيميل صحيح";return}lg=mail(ph)}
+   await signInWithEmailAndPassword(auth,lg,pw)}}
+ catch(x){const c=x.code||"";e.textContent=/email-already/.test(c)?"هذا الإيميل مسجل، اضغط دخول":/invalid-cred|wrong-pass|user-not/.test(c)?"الرقم/الإيميل أو كلمة السر غلط":/weak/.test(c)?"كلمة السر ضعيفة (6 أحرف على الأقل)":/invalid-email/.test(c)?"الإيميل مش مكتوب صح":"صار خطأ، جرب مرة ثانية"}};
+$("#fgt").onclick=async()=>{const e=$("#err"),v=$("#phone").value.trim().toLowerCase();e.style.color="";
+ if(!v.includes("@")){e.textContent="اكتب إيميلك بخانة الرقم/الإيميل فوق، وبعدين اضغط نسيت كلمة السر. إذا حسابك قديم ومسجل بالرقم بس، تواصل مع الكافيه.";return}
+ try{await sendPasswordResetEmail(auth,v);e.style.color="#2f7d4f";e.textContent="إذا الإيميل مسجل رح توصلك رسالة لإعادة تعيين كلمة السر. شوف الـ Spam كمان."}
+ catch(x){e.textContent=/invalid-email/.test(x.code||"")?"الإيميل مش مكتوب صح":"ما قدرت أبعت الرسالة، جرب مرة ثانية"}};
+$("#ae").onclick=async()=>{const v=(prompt("اكتب إيميلك (رح توصلك رسالة تفعيل)")||"").trim().toLowerCase();if(!v)return;if(!EM.test(v)){alert("الإيميل مش مكتوب صح");return}
+ try{await verifyBeforeUpdateEmail(auth.currentUser,v);alert("بعتنالك رسالة تفعيل على "+v+". بعد ما تضغط الرابط، سجّل دخول بإيميلك وكلمة سرك نفسها.")}
+ catch(x){alert(/requires-recent/.test(x.code||"")?"سجّل خروج وادخل من جديد وجرب":/email-already/.test(x.code||"")?"هذا الإيميل مستخدم":"ما قدرت أبعت رسالة التفعيل، جرب مرة ثانية")}};
+$("#vfc").onclick=async()=>{const e=$("#vfe");e.style.color="";e.textContent="";
+ try{await auth.currentUser.reload();if(auth.currentUser.emailVerified)location.reload();else e.textContent="لسا ما انأكد الإيميل. اضغط الرابط اللي بالرسالة أول."}
+ catch{e.textContent="صار خطأ، جرب مرة ثانية"}};
+$("#vfr").onclick=async()=>{const e=$("#vfe");e.style.color="";e.textContent="";
+ try{await sendEmailVerification(auth.currentUser);e.style.color="#2f7d4f";e.textContent="بعتنا الرسالة من جديد. شوف الـ Spam كمان."}
+ catch(x){e.textContent=/too-many/.test(x.code||"")?"محاولات كثيرة، استنى شوي وجرب":"ما قدرت أبعت الرسالة، جرب مرة ثانية"}};
+$("#vfo").onclick=()=>signOut(auth);
 $("#out").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{unsub.forEach(f=>f());unsub=[];$("#auth").classList.toggle("hid",!!u);$("#acc").classList.toggle("hid",!u);if(!u){me=null;lastD=null;pend={};closeSheet();return}me=u.uid;closeSheet();
+onAuthStateChanged(auth,u=>{unsub.forEach(f=>f());unsub=[];$("#auth").classList.toggle("hid",!!u);const need=!!u&&!u.emailVerified&&!/@luca-loyalty\.app$/.test(u.email||"");$("#acc").classList.toggle("hid",!u||need);$("#vf").classList.toggle("hid",!need);$("#ae").classList.toggle("hid",!(u&&/@luca-loyalty\.app$/.test(u.email||"")));if(!u){me=null;lastD=null;pend={};closeSheet();return}if(need){me=null;lastD=null;closeSheet();$("#vfm").textContent="بعتنالك رسالة تأكيد على "+u.email+". اضغط الرابط اللي فيها (شوف الـ Spam كمان)، وبعدين اضغط الزر تحت.";return}
+ me=u.uid;closeSheet();
  const qr=qrcode(0,"M");qr.addData("LUCA:"+u.uid);qr.make();$("#qr").innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true});
  unsub.push(onSnapshot(doc(db,"customers",u.uid),s=>{const d=s.data();if(!d)return;$("#hi").textContent="أهلاً "+d.name;lastD=d;render()}));
  unsub.push(onSnapshot(query(collection(db,"customers",u.uid,"redeems"),where("status","==","pending")),s=>{pend={};s.docs.forEach(x=>{const d=x.data(),t=d.createdAt?d.createdAt.toMillis():Date.now();if(Date.now()-t<EXP)pend[d.rewardId]=x.id});showRewards()}));
