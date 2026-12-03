@@ -30,6 +30,7 @@ ul{list-style:none;padding:0;margin:8px 0;font-size:14px}li{display:flex;justify
 .sh .ring{width:110px;height:110px}.sh h2{margin:6px 0 2px;font-size:20px}.sh p{margin:4px 0 8px;color:var(--mut);font-size:14px}
 .sh #sq{width:220px;margin:10px auto;background:#fff;padding:8px;border-radius:14px;border:1px solid var(--line)}.sh #sq svg{display:block;width:100%;height:auto}
 .okk{font-size:54px;color:#2f7d4f;line-height:1;margin:6px 0}
+.wn{border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:14px;line-height:1.6;text-align:center;background:#fff3dc;border:1px solid #f0c978;color:#7a4a05}.wn.u{background:#fde8e5;border-color:#f1a9a1;color:#9a2a1f}.wn b{font-weight:700}
 .p{color:#2f7d4f}.m{color:#b3372c}small{color:var(--mut)}
 </style></head><body>
 <div class="c" id="auth"><img class="l" src="images/luca-logo.png" alt="LUCA"><h1>نقاط لوكا</h1>
@@ -37,7 +38,7 @@ ul{list-style:none;padding:0;margin:8px 0;font-size:14px}li{display:flex;justify
 <input id="phone" type="tel" placeholder="رقم الموبايل 07XXXXXXXX"><input id="pass" type="password" placeholder="كلمة السر (6 أحرف على الأقل)">
 <button id="go">دخول</button><button class="g" id="sw">ما عندي حساب؟ سجّل جديد</button><div class="err" id="err"></div></div>
 <div class="c hid" id="acc"><img class="l" src="images/luca-logo.png" alt="LUCA"><h1 id="hi"></h1>
-<div class="pts"><b id="pts">0</b>نقطة</div><div id="qr"></div><p style="text-align:center;font-size:13px;color:var(--mut)">أعرض الكود للكاشير عند الدفع</p>
+<div class="pts"><b id="pts">0</b>نقطة</div><div id="wn" class="wn hid"></div><p id="rst" style="text-align:center;font-size:12.5px;color:var(--mut);margin:0 0 6px"></p><div id="qr"></div><p style="text-align:center;font-size:13px;color:var(--mut)">أعرض الكود للكاشير عند الدفع</p>
 <div class="rw"><h3>المكافآت 🎁</h3><div class="bar"><i id="bar"></i></div><p id="nxt" style="text-align:center;font-size:13px;color:var(--mut);margin:0 0 6px"></p><div class="rs" id="rw"></div></div>
 <h3 style="margin:16px 0 0;font-size:15px">آخر العمليات</h3><ul id="log"></ul>
 <button class="g" id="out">تسجيل خروج</button><button class="g" onclick="location.href='./'">رجوع للمنيو</button></div>
@@ -52,6 +53,8 @@ const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
 const LOCK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4z"/></svg>';
 const EXP=30*60*1000; // صلاحية كود الاستبدال 30 دقيقة
 const REWARDS=[{id:"coffee",p:20,n:"فنجان قهوة",img:"images/menu/hot-drinks/luca-coffee-1.jpg"},{id:"juice",p:40,n:"عصير فريش",img:"images/menu/juices-and-smoothies/orange-1.jpg"},{id:"mojito",p:60,n:"موهيتو",img:"images/menu/mocktails/mojito-6.jpg"},{id:"latte",p:80,n:"لاتيه بارد",img:"images/menu/cold-drinks/iced-latte-4.jpg"},{id:"hookah",p:100,n:"أرجيلة",img:"images/menu/shisha/luca-shisha-1.jpg"}];
+const CYC=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Amman"}).format(new Date()).slice(0,7); // مفتاح الشهر الحالي مثل 2026-12 (بتوقيت عمّان)
+const daysLeft=()=>{const t=CYC()+"",n=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Amman"}).format(new Date()),[y,m]=t.split("-").map(Number);return new Date(y,m,0).getDate()-(+n.slice(8))+1};
 let me=null,pts=0,pend={},sUnsub=null;
 function showRewards(){const nx=REWARDS.find(r=>pts<r.p),top=REWARDS[REWARDS.length-1].p;
  $("#bar").style.width=Math.min(100,pts/top*100)+"%";
@@ -90,9 +93,9 @@ $("#go").onclick=async()=>{const e=$("#err");e.textContent="";const ph=$("#phone
 $("#out").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{unsub.forEach(f=>f());unsub=[];$("#auth").classList.toggle("hid",!!u);$("#acc").classList.toggle("hid",!u);if(!u){me=null;pend={};closeSheet();return}me=u.uid;closeSheet();
  const qr=qrcode(0,"M");qr.addData("LUCA:"+u.uid);qr.make();$("#qr").innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true});
- unsub.push(onSnapshot(doc(db,"customers",u.uid),s=>{const d=s.data();if(!d)return;$("#hi").textContent="أهلاً "+d.name;$("#pts").textContent=d.points;pts=d.points;showRewards()}));
+ unsub.push(onSnapshot(doc(db,"customers",u.uid),s=>{const d=s.data();if(!d)return;$("#hi").textContent="أهلاً "+d.name;pts=(d.cycle&&d.cycle!==CYC())?0:d.points;$("#pts").textContent=pts;$("#rst").textContent="النقاط بتتصفّر آخر كل شهر · باقي "+daysLeft()+" يوم لاستبدالها";const dl=daysLeft(),w=$("#wn");if(pts>0&&dl<=7){w.className="wn"+(dl<=3?" u":"");w.innerHTML=(dl<=3?"⚠️":"⏳")+" نقاطك (<b>"+pts+"</b>) "+(dl===1?"رح تتصفّر <b>الليلة</b>":"رح تتصفّر بعد <b>"+dl+" "+(dl===2?"يومين":dl<=10?"أيام":"يوم")+"</b>")+" — استبدلها بمكافأة قبل ما تروح!"}else w.className="wn hid";showRewards()}));
  unsub.push(onSnapshot(query(collection(db,"customers",u.uid,"redeems"),where("status","==","pending")),s=>{pend={};s.docs.forEach(x=>{const d=x.data(),t=d.createdAt?d.createdAt.toMillis():Date.now();if(Date.now()-t<EXP)pend[d.rewardId]=x.id});showRewards()}));
  unsub.push(onSnapshot(query(collection(db,"customers",u.uid,"log"),orderBy("at","desc"),limit(10)),s=>{
   $("#log").innerHTML=s.docs.map(x=>{const d=x.data(),a=d.at?d.at.toDate().toLocaleDateString("ar-JO"):"";
-   return`<li><span>${d.type==="earn"?"مشتريات "+d.amount+" د":d.type==="reward"?"استبدال "+d.reward:"استبدال خصم "+d.discount+" د"}<br><small>${a}</small></span><b class="${d.points>0?"p":"m"}">${d.points>0?"+":""}${d.points}</b></li>`}).join("")||"<li><small>ما في عمليات لسا</small></li>"}))});
+   return`<li><span>${d.type==="earn"?"مشتريات "+d.amount+" د":d.type==="reset"?"تصفير نقاط الشهر":d.type==="reward"?"استبدال "+d.reward:"استبدال خصم "+d.discount+" د"}<br><small>${a}</small></span><b class="${d.points>0?"p":"m"}">${d.points>0?"+":""}${d.points}</b></li>`}).join("")||"<li><small>ما في عمليات لسا</small></li>"}))});
 </script></body></html>
