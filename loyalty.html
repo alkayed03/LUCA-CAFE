@@ -1,185 +1,98 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1d1410">
-<title>كاشير لوكا</title><link rel="icon" href="images/luca-logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>نقاط لوكا</title><link rel="icon" href="images/luca-logo.png">
 <style>
-:root{--bg:#1d1410;--sf:#2a1d16;--sf2:#36271e;--ln:#4a372b;--tx:#f3e9dc;--mu:#a8927f;--gold:#e3b565;--ok:#7ccf9a;--bad:#ef7d72;--r:18px}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Readex Pro",system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.5}
-body{padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
-.w{max-width:480px;margin:0 auto}.hid{display:none!important}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.bar{display:flex;align-items:center;gap:12px;padding:14px 0}.bar img{height:40px;border-radius:10px}
-.bar h1{flex:1;margin:0;font-size:18px;font-weight:600}
-.ib{background:var(--sf);border:1px solid var(--ln);color:var(--mu);border-radius:12px;padding:8px 12px;font-size:13px}
-.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:18px}
-/* login */
-#login{margin-top:8vh;text-align:center}#login img{height:64px;margin-bottom:8px}#login h2{margin:0 0 4px;font-size:22px}#login p{margin:0 0 18px;color:var(--mu);font-size:14px}
-input{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:13px 14px;font-size:16px;direction:ltr;text-align:right}
-input::placeholder{color:#7d6a5b}input:focus{border-color:var(--gold);outline:none}
-.pri{width:100%;margin-top:12px;background:var(--gold);color:#2a1a08;font-weight:700;font-size:17px;border-radius:14px;padding:14px}
-.pri:disabled{background:var(--sf2);color:#7d6a5b;cursor:not-allowed}
-.gh{background:transparent;border:1px solid var(--ln);color:var(--tx);border-radius:14px;padding:12px 16px}
-.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:20px}
-/* scanner */
-.vf{position:relative;border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:1/1;border:1px solid var(--ln)}
-#reader{width:100%;height:100%}#reader video{object-fit:cover}
-.vf i{position:absolute;width:44px;height:44px;border:4px solid var(--gold);pointer-events:none;border-radius:6px}
-.vf i:nth-child(1){top:14%;right:14%;border-left:0;border-bottom:0}.vf i:nth-child(2){top:14%;left:14%;border-right:0;border-bottom:0}
-.vf i:nth-child(3){bottom:14%;right:14%;border-left:0;border-top:0}.vf i:nth-child(4){bottom:14%;left:14%;border-right:0;border-top:0}
-.vf .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--sf);color:var(--mu);font-size:15px;z-index:2}
-.row{display:flex;gap:8px;margin-top:12px}.row input{flex:1}.row .gh{flex:none}
-/* customer */
-.who{display:flex;align-items:center;gap:14px}.av{width:52px;height:52px;border-radius:50%;background:var(--gold);color:#2a1a08;display:grid;place-items:center;font-weight:700;font-size:22px}
-.who b{display:block;font-size:19px;font-weight:600}.who small{color:var(--mu);direction:ltr;display:inline-block}
-.big{margin:18px 0 4px;text-align:center}.big strong{display:block;font-size:68px;line-height:1;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
-.big span{color:var(--mu);font-size:14px}.worth{margin-top:10px;text-align:center;font-size:14px;background:var(--sf2);border-radius:12px;padding:8px}
-.bump{animation:bump .5s ease}@keyframes bump{40%{transform:scale(1.12);color:var(--ok)}}
-@media(prefers-reduced-motion:reduce){.bump{animation:none}}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:4px;margin:16px 0 12px}
-.seg button{background:transparent;color:var(--mu);padding:10px;border-radius:10px;font-weight:600}.seg button.on{background:var(--sf2);color:var(--tx)}
-.chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.chips button{background:var(--sf2);border:1px solid var(--ln);color:var(--tx);border-radius:999px;padding:8px 16px;font-weight:500}
-.pv{min-height:24px;margin-top:12px;text-align:center;color:var(--mu);font-size:15px}.pv.ok{color:var(--ok)}.pv.no{color:var(--bad)}
-.toast{position:fixed;inset-inline:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:448px;margin:auto;background:var(--ok);color:#10281a;font-weight:600;padding:14px;border-radius:14px;text-align:center;z-index:9}
-.nx{width:100%;margin-top:14px}
-.hd{display:flex;align-items:center;gap:12px;padding:14px 16px}.nm{flex:1;min-width:0}.nm b{display:block;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc{text-align:center;background:var(--sf2);border-radius:14px;padding:6px 16px}.pc strong{display:block;font-size:30px;line-height:1.15;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}.pc span{font-size:12px;color:var(--mu)}
-.worth{margin:10px 0 0;text-align:center;font-size:13px;color:var(--mu)}
-.disp{display:flex;justify-content:center;align-items:baseline;gap:10px;direction:ltr;margin:20px 0 4px}.disp span{font-size:76px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}.disp em{font-style:normal;color:var(--gold);font-size:20px;font-weight:600}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr;margin:14px 0 2px}.pad button{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px 0;font-size:24px;font-weight:500}.pad button:active,.stp button:active{background:var(--sf2)}
-.stp{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;margin:18px 0 2px}.stp button{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px 0;font-size:24px}.stp .mx{font-size:15px;color:var(--gold)}
-.seg{margin:14px 0 0}.pv{margin-top:6px}
-.seg{grid-template-columns:repeat(3,1fr)}
-.rl{display:flex;align-items:center;gap:12px;background:var(--sf2);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-top:10px}
-.rl .i{flex:1;min-width:0}.rl b{display:block;font-size:17px}.rl small{color:var(--mu)}
-.rl button{background:var(--gold);color:#2a1a08;font-weight:700;border-radius:12px;padding:10px 14px}.rl button:disabled{background:var(--sf);color:#7d6a5b}
-.emp{text-align:center;color:var(--mu);padding:26px 0}
-
-</style></head><body><div class="w">
-
-<div id="login" class="card"><img src="images/luca-logo.png" alt="LUCA"><h2>كاشير لوكا</h2><p>سجّل دخولك بحساب الكاشير</p>
-<input id="em" type="email" placeholder="الإيميل" autocomplete="username"><input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password" style="margin-top:10px">
-<button class="pri" id="in">دخول</button><div class="err" id="le"></div></div>
-
-<div id="app" class="hid">
- <div class="bar"><img src="images/luca-logo.png" alt=""><h1>نقاط الزبائن</h1><button class="ib" id="out">خروج</button></div>
-
- <div id="scanBox">
-  <div class="vf"><div id="reader"></div><i></i><i></i><i></i><i></i>
-   <div class="ph" id="ph0"><span>الكاميرا مطفية</span><button class="pri" id="cam" style="width:auto;margin:0;padding:12px 28px">شغّل الكاميرا</button></div></div>
-  <div class="row"><input id="ph" type="tel" placeholder="أو اكتب رقم موبايل الزبون"><button class="gh" id="find">بحث</button></div>
-  <div class="err" id="err"></div>
- </div>
-
- <div id="cus" class="hid">
- <div class="card hd"><div class="av" id="av"></div><div class="nm"><b id="cn"></b><small id="cp"></small></div>
-  <div class="pc"><strong id="cpts">0</strong><span>نقطة</span></div></div>
- <div class="worth" id="worth"></div>
- <div class="seg"><button class="on" data-t="add">مشتريات جديدة</button><button data-t="use">خصم</button><button data-t="rew" id="tabRew">جوائز</button></div>
- <div id="tAdd">
-  <div class="disp"><span id="aShow">0</span><em>د.أ</em></div><div class="pv" id="pa"></div>
-  <div class="pad" id="pad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button>.</button><button>0</button><button data-k="b">⌫</button></div>
-  <button class="pri" id="add" disabled>إضافة النقاط</button>
- </div>
- <div id="tUse" class="hid">
-  <div class="disp"><span id="rShow">0</span><em>نقطة</em></div><div class="pv" id="pr"></div>
-  <div class="stp"><button data-r="-20" aria-label="أنقص 20">−</button><button class="mx" data-r="max">الحد الأقصى</button><button data-r="20" aria-label="زد 20">+</button></div>
-  <button class="pri" id="use" disabled>تأكيد الخصم</button>
- </div>
- <div id="tRew" class="hid"><div id="rlist"></div></div>
- <button class="gh nx" id="next">زبون جديد</button>
-</div>
-</div><div class="toast hid" id="t"></div></div>
-
-<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+:root{--bg:#f6f1ea;--card:#fffdf9;--ink:#2b1d14;--mut:#7a6a5d;--line:#e6dccf;--brand:#5b3a24;--acc:#b8672f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;padding:16px}
+.c{max-width:420px;margin:4vh auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.c img.l{height:56px;display:block;margin:0 auto 10px}h1{font-size:21px;text-align:center;margin:0 0 16px}
+input{width:100%;padding:11px 12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font:inherit;direction:ltr;text-align:right}
+button{width:100%;border:0;border-radius:10px;padding:11px;margin-top:10px;background:var(--brand);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.g{background:none;color:var(--brand);border:1px solid var(--line)}.err{color:#b3372c;font-size:14px;margin-top:8px;min-height:18px}
+.hid{display:none!important}.pts{text-align:center;margin:8px 0}.pts b{font-size:48px;color:var(--acc);display:block;line-height:1.1}
+#qr{width:230px;margin:10px auto;background:#fff;padding:6px;border-radius:12px;border:1px solid var(--line)}#qr svg{display:block;width:100%;height:auto}
+.note{background:#efe3d3;border-radius:10px;padding:10px;text-align:center;font-size:14px}
+ul{list-style:none;padding:0;margin:8px 0;font-size:14px}li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.rw{margin:18px 0 4px}.rw h3{margin:0 0 4px;font-size:16px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:6px;transition:width .4s}
+.rs{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.rc{flex:0 0 156px;scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 8px 12px;text-align:center;box-shadow:0 2px 8px rgba(43,29,20,.06);cursor:pointer}
+.ring{width:100px;height:100px;margin:0 auto 10px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#e3b565,#b8672f)}
+.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:3px solid #fff;background:#eee}
+.rc.lk .ring{background:#d9cfc4}.rc.lk img{filter:grayscale(.7) opacity(.75)}
+.rc b{display:block;font-size:15px;margin:2px 0 10px;min-height:22px}
+.pill{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--mut);color:var(--mut);border-radius:999px;padding:3px 14px;font-weight:700;font-size:14px}
+.pill svg{width:13px;height:13px}
+.rc button{margin-top:0;padding:9px;font-size:14px}.rc button.w{background:var(--acc)}
+.sh{position:fixed;inset:0;background:rgba(30,18,10,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sh.hid{display:none!important}
+.sh>div{background:var(--card);width:100%;max-width:420px;border-radius:24px 24px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));text-align:center;max-height:92vh;overflow:auto}
+.sh .ring{width:110px;height:110px}.sh h2{margin:6px 0 2px;font-size:20px}.sh p{margin:4px 0 8px;color:var(--mut);font-size:14px}
+.sh #sq{width:220px;margin:10px auto;background:#fff;padding:8px;border-radius:14px;border:1px solid var(--line)}.sh #sq svg{display:block;width:100%;height:auto}
+.okk{font-size:54px;color:#2f7d4f;line-height:1;margin:6px 0}
+.p{color:#2f7d4f}.m{color:#b3372c}small{color:var(--mut)}
+</style></head><body>
+<div class="c" id="auth"><img class="l" src="images/luca-logo.png" alt="LUCA"><h1>نقاط لوكا</h1>
+<div id="nameBox" class="hid"><input id="name" placeholder="الاسم" style="direction:rtl"></div>
+<input id="phone" type="tel" placeholder="رقم الموبايل 07XXXXXXXX"><input id="pass" type="password" placeholder="كلمة السر (6 أحرف على الأقل)">
+<button id="go">دخول</button><button class="g" id="sw">ما عندي حساب؟ سجّل جديد</button><div class="err" id="err"></div></div>
+<div class="c hid" id="acc"><img class="l" src="images/luca-logo.png" alt="LUCA"><h1 id="hi"></h1>
+<div class="pts"><b id="pts">0</b>نقطة</div><div id="qr"></div><p style="text-align:center;font-size:13px;color:var(--mut)">أعرض الكود للكاشير عند الدفع</p>
+<div class="rw"><h3>المكافآت 🎁</h3><div class="bar"><i id="bar"></i></div><p id="nxt" style="text-align:center;font-size:13px;color:var(--mut);margin:0 0 6px"></p><div class="rs" id="rw"></div></div>
+<h3 style="margin:16px 0 0;font-size:15px">آخر العمليات</h3><ul id="log"></ul>
+<button class="g" id="out">تسجيل خروج</button><button class="g" onclick="location.href='./'">رجوع للمنيو</button></div>
+<div class="sh hid" id="sh"><div id="shc"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,getDocs,collection,query,where,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,setDoc,onSnapshot,collection,query,orderBy,limit,where,addDoc,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAbfu5_nrZ2E_06eNYeYk7RL0SwLtzhCTk",authDomain:"luca-cafe.firebaseapp.com",projectId:"luca-cafe",appId:"1:576729730989:web:80ea8d4395c1de91189b24"});
-const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-/* === الإعدادات: لازم تطابق صفحة الزبون === */
-const POINTS_PER_JD=1;        // كل دينار = 1 نقطة
-const PTS_PER_DISCOUNT_JD=20; // كل 20 نقطة = 1 دينار خصم
-const EXP=30*60*1000; // لازم يطابق صفحة الزبون
-const REWARDS={coffee:{n:"فنجان قهوة",p:20},juice:{n:"عصير فريش",p:40},mojito:{n:"موهيتو",p:60},latte:{n:"لاتيه بارد",p:80},hookah:{n:"أرجيلة",p:100}};
-/* === ربط Google Sheet: الصق رابط الـ Web App هون === */
-const SHEET_URL="https://script.google.com/macros/s/AKfycbwMKuUGNWDK0TshV9VaMCYgEymconAea1iAPAegZjM99bRd4b0pSHPPeFJU0DlSwr1idA/exec";            // مثال: https://script.google.com/macros/s/XXXX/exec
-const SHEET_KEY="2021LUCA"; // لازم تطابق KEY بسكربت الشيت
-const CYC=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Amman"}).format(new Date()).slice(0,7); // مفتاح الشهر الحالي (بتوقيت عمّان)
-let amtS="",redN=0,uid=null,cur=0,scanner=null,busy=false,cname="",cphone="";
-async function logSheet(r){
-  if(!SHEET_URL){console.error("Google Sheets: SHEET_URL is empty");return false;}
-  const user=auth.currentUser;
-  if(!user){console.error("Google Sheets: cashier is not signed in");return false;}
-  const payload={key:SHEET_KEY,cashier:user.email||"unknown",customer:cname,phone:cphone,...r};
-  try{
-    // Apps Script web apps generally require no-cors from a static site.
-    // In no-cors mode the browser cannot read the server response, so this only
-    // confirms that the browser accepted/sent the request, not that Sheets saved it.
-    await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload),keepalive:true});
-    console.info("Google Sheets request sent (response cannot be verified in no-cors mode)", {type:r.type, customer:cname});
-    return true;
-  }catch(err){console.error("Google Sheets send failed",err);return false;}
-}
-const toast=m=>{const t=$("#t");t.textContent=m;t.classList.remove("hid");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add("hid"),3500)};
+const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
+const LOCK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4z"/></svg>';
+const EXP=30*60*1000; // صلاحية كود الاستبدال 30 دقيقة
+const REWARDS=[{id:"coffee",p:20,n:"فنجان قهوة",img:"images/menu/hot-drinks/luca-coffee-1.jpg"},{id:"juice",p:40,n:"عصير فريش",img:"images/menu/juices-and-smoothies/orange-1.jpg"},{id:"mojito",p:60,n:"موهيتو",img:"images/menu/mocktails/mojito-6.jpg"},{id:"latte",p:80,n:"لاتيه بارد",img:"images/menu/cold-drinks/iced-latte-4.jpg"},{id:"hookah",p:100,n:"أرجيلة",img:"images/menu/shisha/luca-shisha-1.jpg"}];
+let me=null,pts=0,pend={},sUnsub=null;
+function showRewards(){const nx=REWARDS.find(r=>pts<r.p),top=REWARDS[REWARDS.length-1].p;
+ $("#bar").style.width=Math.min(100,pts/top*100)+"%";
+ $("#nxt").textContent=nx?`باقيلك ${nx.p-pts} نقطة لـ ${nx.n}`:"وصلت لأعلى مكافأة 🎉";
+ $("#rw").innerHTML=REWARDS.map(r=>{const ok=pts>=r.p,pd=pend[r.id];
+  return`<div class="rc${ok||pd?"":" lk"}" data-id="${r.id}"><div class="ring"><img src="${r.img}" alt="${r.n}" loading="lazy"></div><b>${r.n}</b>`+
+  (pd?`<button class="w">عرض الكود</button>`:ok?`<button>استبدل ${r.p} نقطة</button>`:`<span class="pill">${LOCK}${r.p} نقطة</span>`)+`</div>`}).join("")}
+function closeSheet(){if(sUnsub){sUnsub();sUnsub=null}$("#sh").classList.add("hid")}
+function sheet(h){$("#shc").innerHTML=h;$("#sh").classList.remove("hid")}
+$("#sh").onclick=e=>{if(e.target.id==="sh")closeSheet()};
+$("#rw").onclick=e=>{const c=e.target.closest(".rc");if(!c)return;const r=REWARDS.find(x=>x.id===c.dataset.id);
+ if(pend[r.id])return showCode(r,pend[r.id]);
+ if(pts<r.p){$("#nxt").textContent=`باقيلك ${r.p-pts} نقطة لـ ${r.n}`;return}
+ sheet(`<div class="ring"><img src="${r.img}" alt=""></div><h2>${r.n}</h2><p>رح يتم خصم ${r.p} نقطة لما الكاشير يمسح الكود</p><button id="cf">استبدل الآن</button><button class="g" id="cl">إلغاء</button>`);
+ $("#cl").onclick=closeSheet;
+ $("#cf").onclick=async()=>{$("#cf").disabled=true;try{const ref=await addDoc(collection(db,"customers",me,"redeems"),{rewardId:r.id,reward:r.n,points:r.p,status:"pending",createdAt:serverTimestamp()});showCode(r,ref.id)}
+  catch{$("#cf").disabled=false;$("#cf").textContent="صار خطأ، جرب مرة ثانية"}}};
+function showCode(r,rid){const qr=qrcode(0,"M");qr.addData("LUCAR:"+me+":"+rid);qr.make();
+ sheet(`<div class="ring"><img src="${r.img}" alt=""></div><h2>${r.n}</h2><p>اعرض الكود للكاشير لاستلام مكافأتك</p><div id="sq">${qr.createSvgTag({cellSize:6,margin:2,scalable:true})}</div><p style="font-size:12px">الكود صالح 30 دقيقة</p><button class="g" id="cx">إلغاء الاستبدال</button><button class="g" id="cl">إغلاق</button>`);
+ $("#cl").onclick=closeSheet;$("#cx").onclick=async()=>{try{await deleteDoc(doc(db,"customers",me,"redeems",rid))}catch{}closeSheet()};
+ if(sUnsub)sUnsub();
+ sUnsub=onSnapshot(doc(db,"customers",me,"redeems",rid),s=>{const d=s.data();if(!s.exists()){closeSheet();return}
+  if(d.status==="used"){sheet(`<div class="okk">✓</div><h2>تم الاستبدال</h2><p>بالهنا والشفا! استمتع بـ ${r.n} 🎉</p><button id="cl">تمام</button>`);$("#cl").onclick=closeSheet;if(sUnsub){sUnsub();sUnsub=null}}})}
+closeSheet();
+let reg=false,unsub=[];
 const norm=p=>{p=p.replace(/\D/g,"");if(p.startsWith("00"))p=p.slice(2);if(p.startsWith("0"))p="962"+p.slice(1);return p};
-$("#in").onclick=async()=>{$("#le").textContent="";try{await signInWithEmailAndPassword(auth,$("#em").value,$("#pw").value)}catch{$("#le").textContent="الإيميل أو كلمة السر غلط"}};
-$("#pw").onkeydown=e=>{if(e.key==="Enter")$("#in").click()};
-$("#out").onclick=()=>{stopCam();signOut(auth)};
-onAuthStateChanged(auth,u=>{$("#login").classList.toggle("hid",!!u);$("#app").classList.toggle("hid",!u)});
-async function startCam(){try{if(!scanner)scanner=new Html5Qrcode("reader");
- await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},t=>{if(t.startsWith("LUCAR:"))load(t.split(":")[1],true);else if(t.startsWith("LUCA:"))load(t.slice(5))});$("#ph0").classList.add("hid")}
- catch{$("#err").textContent="ما اشتغلت الكاميرا. اسمح للمتصفح باستخدامها أو ابحث برقم الموبايل."}}
-function stopCam(){if(scanner&&scanner.isScanning)return scanner.stop().then(()=>$("#ph0").classList.remove("hid")).catch(()=>{})}
-$("#cam").onclick=startCam;
-async function load(id,rew){if(busy)return;busy=true;$("#err").textContent="";
- try{const s=await getDoc(doc(db,"customers",id));if(!s.exists()){$("#err").textContent="هذا الكود مش مسجل عندنا";return}show(id,s.data(),rew)}
- catch{$("#err").textContent="ما قدرت أقرأ الحساب. تأكد إنك داخل بحساب الكاشير."}finally{busy=false}}
-function show(id,d,rew){uid=id;cur=(d.cycle&&d.cycle!==CYC())?0:d.points;cname=d.name;cphone="0"+d.phone.slice(3);stopCam();$("#scanBox").classList.add("hid");$("#cus").classList.remove("hid");
- $("#cn").textContent=d.name;$("#av").textContent=d.name.trim().charAt(0);$("#cp").textContent="0"+d.phone.slice(3);$("#cpts").textContent=cur;tab(rew?"rew":"add");calc();loadRew()}
-$("#find").onclick=async()=>{$("#err").textContent="";const p=norm($("#ph").value);if(!p)return;
- try{const s=await getDocs(query(collection(db,"customers"),where("phone","==",p)));s.empty?$("#err").textContent="ما لقيت زبون بهالرقم":show(s.docs[0].id,s.docs[0].data())}catch{$("#err").textContent="صار خطأ بالبحث، جرب مرة ثانية"}};
-function tab(t){$$(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$("#tAdd").classList.toggle("hid",t!=="add");$("#tUse").classList.toggle("hid",t!=="use");$("#tRew").classList.toggle("hid",t!=="rew")}
-$$(".seg button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
-function calc(){const a=parseFloat(amtS)||0,pts=Math.floor(a*POINTS_PER_JD);$("#aShow").textContent=amtS||"0";
- $("#pa").textContent=pts>0?`+${pts} نقطة`:"اكتب مبلغ الفاتورة";$("#pa").className="pv"+(pts>0?" ok":"");$("#add").disabled=pts<1;
- const mx=Math.floor(cur/PTS_PER_DISCOUNT_JD)*PTS_PER_DISCOUNT_JD,r=redN,ok=r>0&&r%PTS_PER_DISCOUNT_JD===0&&r<=cur;$("#rShow").textContent=r;
- $("#pr").textContent=r>0?(ok?`خصم ${r/PTS_PER_DISCOUNT_JD} دينار من الفاتورة`:`لازم مضاعفات ${PTS_PER_DISCOUNT_JD}`):(mx>0?`أقصى استبدال: ${mx} نقطة`:"الرصيد ما بكفي لخصم");
- $("#pr").className="pv"+(ok?" ok":"");$("#use").disabled=!ok;
- const d=mx/PTS_PER_DISCOUNT_JD;$("#worth").textContent=d>0?`رصيده بيعطيه خصم ${d} دينار`:`باقي ${PTS_PER_DISCOUNT_JD-cur} نقطة لأول خصم`}
-$$("#pad button").forEach(b=>b.onclick=()=>{const k=b.dataset.k||b.textContent;
- if(k==="b")amtS=amtS.slice(0,-1);else if(k==="."){if(amtS&&!amtS.includes("."))amtS+="."}
- else if(amtS.length<7&&!/\.\d\d$/.test(amtS))amtS=(amtS==="0"?"":amtS)+k;calc()});
-$$("[data-r]").forEach(b=>b.onclick=()=>{const mx=Math.floor(cur/PTS_PER_DISCOUNT_JD)*PTS_PER_DISCOUNT_JD,v=b.dataset.r;
- redN=v==="max"?mx:Math.max(0,Math.min(mx,redN+ +v));calc()});
-async function loadRew(){const box=$("#rlist");if(!uid)return;
- try{const s=await getDocs(query(collection(db,"customers",uid,"redeems"),where("status","==","pending")));
-  const now=Date.now(),rows=s.docs.map(x=>({id:x.id,...x.data()})).filter(d=>REWARDS[d.rewardId]&&(!d.createdAt||now-d.createdAt.toMillis()<EXP));
-  $("#tabRew").textContent=rows.length?`جوائز (${rows.length})`:"جوائز";
-  box.innerHTML=rows.length?rows.map(d=>{const r=REWARDS[d.rewardId],ok=cur>=r.p,m=d.createdAt?Math.max(0,Math.round((now-d.createdAt.toMillis())/60000)):0;
-   return`<div class="rl"><div class="i"><b>${r.n}</b><small>${r.p} نقطة · قبل ${m} د${ok?"":" · الرصيد ما بكفي"}</small></div><button data-id="${d.id}" ${ok?"":"disabled"}>تأكيد التسليم</button></div>`}).join(""):'<div class="emp">ما في طلبات استبدال حالياً</div>';
-  box.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>giveReward(b.dataset.id))}
- catch{box.innerHTML='<div class="emp">ما قدرت أقرأ الطلبات</div>'}}
-async function giveReward(rid){const cr=doc(db,"customers",uid),rr=doc(db,"customers",uid,"redeems",rid);$$("#rlist button").forEach(b=>b.disabled=true);
- try{const out=await runTransaction(db,async tx=>{const c=await tx.get(cr),r=await tx.get(rr);if(!r.exists())throw new Error("gone");const d=r.data(),rw=REWARDS[d.rewardId];
-   if(d.status!=="pending"||!rw)throw new Error("used");if(d.createdAt&&Date.now()-d.createdAt.toMillis()>EXP)throw new Error("exp");
-   const cd=c.data(),st=cd.cycle&&cd.cycle!==CYC(),p=(st?0:cd.points)-rw.p;if(p<0)throw new Error("neg");
-   tx.update(cr,{points:p,cycle:CYC()});if(st&&cd.points>0)tx.set(doc(collection(db,"customers",uid,"log")),{type:"reset",points:-cd.points,at:serverTimestamp(),by:auth.currentUser.email});tx.update(rr,{status:"used",usedAt:serverTimestamp(),by:auth.currentUser.email});
-   tx.set(doc(collection(db,"customers",uid,"log")),{type:"reward",reward:rw.n,points:-rw.p,at:serverTimestamp(),by:auth.currentUser.email});return{p,n:rw.n,pts:rw.p}});
-  cur=out.p;$("#cpts").textContent=out.p;calc();toast("تم تسليم "+out.n+" ✓ الرصيد: "+out.p);logSheet({type:"تسليم جائزة",detail:out.n,points:-out.pts,balance:out.p})}
- catch(e){toast({neg:"الرصيد ما بكفي",exp:"انتهت صلاحية الكود",used:"هذا الطلب انستخدم قبل",gone:"الزبون ألغى الطلب"}[e.message]||"فشلت العملية ("+(e.code||e.message)+")");console.error("giveReward",e)}
- loadRew()}
-async function apply(delta,extra){const ref=doc(db,"customers",uid);$("#add").disabled=$("#use").disabled=true;
- try{const n=await runTransaction(db,async tx=>{const s=await tx.get(ref),sd=s.data(),st=sd.cycle&&sd.cycle!==CYC(),p=(st?0:sd.points)+delta;if(p<0)throw new Error("neg");
-  tx.update(ref,{points:p,cycle:CYC()});if(st&&sd.points>0)tx.set(doc(collection(db,"customers",uid,"log")),{type:"reset",points:-sd.points,at:serverTimestamp(),by:auth.currentUser.email});tx.set(doc(collection(db,"customers",uid,"log")),{points:delta,at:serverTimestamp(),by:auth.currentUser.email,...extra});return p});
-  cur=n;const e=$("#cpts");e.textContent=n;e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump");
-  logSheet(extra.type==="earn"?{type:"إضافة نقاط",detail:"فاتورة "+extra.amount+" د",points:delta,balance:n}:{type:"خصم من الفاتورة",detail:"خصم "+extra.discount+" د",points:delta,balance:n});amtS="";redN=0;calc();toast("تمت العملية ✓ الرصيد الجديد: "+n)}
- catch(e){$("#err").textContent="";toast(e.message==="neg"?"الرصيد ما بكفي":"فشلت العملية ("+(e.code||e.message)+")");console.error("apply",e);calc()}}
-$("#add").onclick=()=>{const a=parseFloat(amtS);apply(Math.floor(a*POINTS_PER_JD),{type:"earn",amount:a})};
-$("#use").onclick=()=>{const r=redN;apply(-r,{type:"redeem",discount:r/PTS_PER_DISCOUNT_JD})};
-$("#next").onclick=()=>{uid=null;$("#cus").classList.add("hid");$("#scanBox").classList.remove("hid");$("#ph").value="";amtS="";redN=0;$("#err").textContent="";startCam()};
+const mail=p=>norm(p)+"@luca-loyalty.app";
+$("#sw").onclick=()=>{reg=!reg;$("#nameBox").classList.toggle("hid",!reg);$("#go").textContent=reg?"إنشاء حساب":"دخول";$("#sw").textContent=reg?"عندي حساب؟ دخول":"ما عندي حساب؟ سجّل جديد";$("#err").textContent=""};
+$("#go").onclick=async()=>{const e=$("#err");e.textContent="";const ph=$("#phone").value,pw=$("#pass").value,nm=$("#name").value.trim();
+ if(norm(ph).length<11){e.textContent="اكتب رقم موبايل صحيح";return}
+ try{if(reg){if(!nm){e.textContent="اكتب اسمك";return}
+  const u=await createUserWithEmailAndPassword(auth,mail(ph),pw);
+  await setDoc(doc(db,"customers",u.user.uid),{name:nm,phone:norm(ph),points:0,createdAt:serverTimestamp()})}
+ else await signInWithEmailAndPassword(auth,mail(ph),pw)}
+ catch(x){const c=x.code||"";e.textContent=/email-already/.test(c)?"هذا الرقم مسجل، اضغط دخول":/invalid-cred|wrong-pass|user-not/.test(c)?"الرقم أو كلمة السر غلط":/weak/.test(c)?"كلمة السر ضعيفة (6 أحرف على الأقل)":"صار خطأ، جرب مرة ثانية"}};
+$("#out").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{unsub.forEach(f=>f());unsub=[];$("#auth").classList.toggle("hid",!!u);$("#acc").classList.toggle("hid",!u);if(!u){me=null;pend={};closeSheet();return}me=u.uid;closeSheet();
+ const qr=qrcode(0,"M");qr.addData("LUCA:"+u.uid);qr.make();$("#qr").innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true});
+ unsub.push(onSnapshot(doc(db,"customers",u.uid),s=>{const d=s.data();if(!d)return;$("#hi").textContent="أهلاً "+d.name;$("#pts").textContent=d.points;pts=d.points;showRewards()}));
+ unsub.push(onSnapshot(query(collection(db,"customers",u.uid,"redeems"),where("status","==","pending")),s=>{pend={};s.docs.forEach(x=>{const d=x.data(),t=d.createdAt?d.createdAt.toMillis():Date.now();if(Date.now()-t<EXP)pend[d.rewardId]=x.id});showRewards()}));
+ unsub.push(onSnapshot(query(collection(db,"customers",u.uid,"log"),orderBy("at","desc"),limit(10)),s=>{
+  $("#log").innerHTML=s.docs.map(x=>{const d=x.data(),a=d.at?d.at.toDate().toLocaleDateString("ar-JO"):"";
+   return`<li><span>${d.type==="earn"?"مشتريات "+d.amount+" د":d.type==="reward"?"استبدال "+d.reward:"استبدال خصم "+d.discount+" د"}<br><small>${a}</small></span><b class="${d.points>0?"p":"m"}">${d.points>0?"+":""}${d.points}</b></li>`}).join("")||"<li><small>ما في عمليات لسا</small></li>"}))});
 </script></body></html>
