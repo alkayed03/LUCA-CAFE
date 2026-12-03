@@ -30,6 +30,7 @@ ul{list-style:none;padding:0;margin:8px 0;font-size:14px}li{display:flex;justify
 .sh .ring{width:110px;height:110px}.sh h2{margin:6px 0 2px;font-size:20px}.sh p{margin:4px 0 8px;color:var(--mut);font-size:14px}
 .sh #sq{width:220px;margin:10px auto;background:#fff;padding:8px;border-radius:14px;border:1px solid var(--line)}.sh #sq svg{display:block;width:100%;height:auto}
 .okk{font-size:54px;color:#2f7d4f;line-height:1;margin:6px 0}
+.wn{border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:14px;line-height:1.7;text-align:center;background:#fff3dc;border:1px solid #f0c978;color:#7a4a05}.wn b{font-weight:700}
 .p{color:#2f7d4f}.m{color:#b3372c}small{color:var(--mut)}
 </style></head><body>
 <div class="c" id="auth"><img class="l" src="images/luca-logo.png" alt="LUCA"><h1>نقاط لوكا</h1>
@@ -37,7 +38,7 @@ ul{list-style:none;padding:0;margin:8px 0;font-size:14px}li{display:flex;justify
 <input id="phone" type="tel" placeholder="رقم الموبايل 07XXXXXXXX"><input id="pass" type="password" placeholder="كلمة السر (6 أحرف على الأقل)">
 <button id="go">دخول</button><button class="g" id="sw">ما عندي حساب؟ سجّل جديد</button><div class="err" id="err"></div></div>
 <div class="c hid" id="acc"><img class="l" src="images/luca-logo.png" alt="LUCA"><h1 id="hi"></h1>
-<div class="pts"><b id="pts">0</b>نقطة</div><div id="qr"></div><p style="text-align:center;font-size:13px;color:var(--mut)">أعرض الكود للكاشير عند الدفع</p>
+<div class="pts"><b id="pts">0</b>نقطة</div><div id="wn" class="wn hid"></div><div id="qr"></div><p style="text-align:center;font-size:13px;color:var(--mut)">أعرض الكود للكاشير عند الدفع</p>
 <div class="rw"><h3>المكافآت 🎁</h3><div class="bar"><i id="bar"></i></div><p id="nxt" style="text-align:center;font-size:13px;color:var(--mut);margin:0 0 6px"></p><div class="rs" id="rw"></div></div>
 <h3 style="margin:16px 0 0;font-size:15px">آخر العمليات</h3><ul id="log"></ul>
 <button class="g" id="out">تسجيل خروج</button><button class="g" onclick="location.href='./'">رجوع للمنيو</button></div>
@@ -63,7 +64,12 @@ const adj=(d,delta)=>{const before=Array.isArray(d.lots)?sum(d.lots):(d.points||
  else{let n=-delta;if(sum(L)<n)return null;for(const x of L){const u=Math.min(x.p,n);x.p-=u;n-=u;if(!n)break}L=L.filter(x=>x.p>0)}
  return{L,p:sum(L),exp}};
 let me=null,pts=0,pend={},sUnsub=null,lastD=null;
-function render(){if(!lastD)return;pts=sum(live(lastD));$("#pts").textContent=pts;showRewards()}
+function render(){if(!lastD)return;const L=live(lastD);pts=sum(L);$("#pts").textContent=pts;
+ const w=$("#wn"),soon=L.filter(x=>expOf(x.t)-Date.now()<=7*864e5);
+ if(soon.length){const n=sum(soon),e=new Date(expOf(soon[0].t)),dl=Math.ceil((e.getTime()-Date.now())/864e5);
+  w.innerHTML="🎁 لا تضيّع تعبك! <b>"+n+"</b> نقطة من نقاطك بتنتهي "+(dl<=1?"<b>خلال 24 ساعة</b>":"بعد <b>"+dl+" أيام</b>")+" (بتاريخ "+e.getDate()+"/"+(e.getMonth()+1)+") — استبدلها بمكافأة وإنت تستاهل ☕";w.classList.remove("hid")}
+ else w.classList.add("hid");
+ showRewards()}
 setInterval(render,60000);
 function showRewards(){const nx=REWARDS.find(r=>pts<r.p),top=REWARDS[REWARDS.length-1].p;
  $("#bar").style.width=Math.min(100,pts/top*100)+"%";
