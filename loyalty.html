@@ -52,7 +52,19 @@ const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
 const LOCK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4z"/></svg>';
 const EXP=30*60*1000; // صلاحية كود الاستبدال 30 دقيقة
 const REWARDS=[{id:"coffee",p:20,n:"فنجان قهوة",img:"images/menu/hot-drinks/luca-coffee-1.jpg"},{id:"juice",p:40,n:"عصير فريش",img:"images/menu/juices-and-smoothies/orange-1.jpg"},{id:"mojito",p:60,n:"موهيتو",img:"images/menu/mocktails/mojito-6.jpg"},{id:"latte",p:80,n:"لاتيه بارد",img:"images/menu/cold-drinks/iced-latte-4.jpg"},{id:"hookah",p:100,n:"أرجيلة",img:"images/menu/shisha/luca-shisha-1.jpg"}];
-let me=null,pts=0,pend={},sUnsub=null;
+/* نقاط بصلاحية شهر من تاريخ كسبها (دفعات lots) */
+const LEGACY=new Date("2026-12-04T00:00:00+03:00").getTime(); // النقاط القديمة قبل التحديث تنتهي بعد شهر من هذا التاريخ
+const dk=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Amman"}).format(new Date(t));
+const expOf=t=>{const d=new Date(t),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d.getTime()};
+const sum=L=>L.reduce((a,x)=>a+x.p,0);
+const live=d=>{const L=Array.isArray(d.lots)?d.lots:(d.points>0?[{t:LEGACY,p:d.points}]:[]);return L.filter(x=>x.p>0&&expOf(x.t)>Date.now()).map(x=>({t:x.t,p:x.p})).sort((a,b)=>a.t-b.t)};
+const adj=(d,delta)=>{const before=Array.isArray(d.lots)?sum(d.lots):(d.points||0);let L=live(d);const exp=before-sum(L);
+ if(delta>0){const last=L[L.length-1];if(last&&dk(last.t)===dk(Date.now()))last.p+=delta;else L.push({t:Date.now(),p:delta})}
+ else{let n=-delta;if(sum(L)<n)return null;for(const x of L){const u=Math.min(x.p,n);x.p-=u;n-=u;if(!n)break}L=L.filter(x=>x.p>0)}
+ return{L,p:sum(L),exp}};
+let me=null,pts=0,pend={},sUnsub=null,lastD=null;
+function render(){if(!lastD)return;pts=sum(live(lastD));$("#pts").textContent=pts;showRewards()}
+setInterval(render,60000);
 function showRewards(){const nx=REWARDS.find(r=>pts<r.p),top=REWARDS[REWARDS.length-1].p;
  $("#bar").style.width=Math.min(100,pts/top*100)+"%";
  $("#nxt").textContent=nx?`باقيلك ${nx.p-pts} نقطة لـ ${nx.n}`:"وصلت لأعلى مكافأة 🎉";
@@ -88,11 +100,11 @@ $("#go").onclick=async()=>{const e=$("#err");e.textContent="";const ph=$("#phone
  else await signInWithEmailAndPassword(auth,mail(ph),pw)}
  catch(x){const c=x.code||"";e.textContent=/email-already/.test(c)?"هذا الرقم مسجل، اضغط دخول":/invalid-cred|wrong-pass|user-not/.test(c)?"الرقم أو كلمة السر غلط":/weak/.test(c)?"كلمة السر ضعيفة (6 أحرف على الأقل)":"صار خطأ، جرب مرة ثانية"}};
 $("#out").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{unsub.forEach(f=>f());unsub=[];$("#auth").classList.toggle("hid",!!u);$("#acc").classList.toggle("hid",!u);if(!u){me=null;pend={};closeSheet();return}me=u.uid;closeSheet();
+onAuthStateChanged(auth,u=>{unsub.forEach(f=>f());unsub=[];$("#auth").classList.toggle("hid",!!u);$("#acc").classList.toggle("hid",!u);if(!u){me=null;lastD=null;pend={};closeSheet();return}me=u.uid;closeSheet();
  const qr=qrcode(0,"M");qr.addData("LUCA:"+u.uid);qr.make();$("#qr").innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true});
- unsub.push(onSnapshot(doc(db,"customers",u.uid),s=>{const d=s.data();if(!d)return;$("#hi").textContent="أهلاً "+d.name;$("#pts").textContent=d.points;pts=d.points;showRewards()}));
+ unsub.push(onSnapshot(doc(db,"customers",u.uid),s=>{const d=s.data();if(!d)return;$("#hi").textContent="أهلاً "+d.name;lastD=d;render()}));
  unsub.push(onSnapshot(query(collection(db,"customers",u.uid,"redeems"),where("status","==","pending")),s=>{pend={};s.docs.forEach(x=>{const d=x.data(),t=d.createdAt?d.createdAt.toMillis():Date.now();if(Date.now()-t<EXP)pend[d.rewardId]=x.id});showRewards()}));
  unsub.push(onSnapshot(query(collection(db,"customers",u.uid,"log"),orderBy("at","desc"),limit(10)),s=>{
   $("#log").innerHTML=s.docs.map(x=>{const d=x.data(),a=d.at?d.at.toDate().toLocaleDateString("ar-JO"):"";
-   return`<li><span>${d.type==="earn"?"مشتريات "+d.amount+" د":d.type==="reward"?"استبدال "+d.reward:"استبدال خصم "+d.discount+" د"}<br><small>${a}</small></span><b class="${d.points>0?"p":"m"}">${d.points>0?"+":""}${d.points}</b></li>`}).join("")||"<li><small>ما في عمليات لسا</small></li>"}))});
+   return`<li><span>${d.type==="earn"?"مشتريات "+d.amount+" د":d.type==="expire"?"انتهاء صلاحية نقاط":d.type==="reward"?"استبدال "+d.reward:"استبدال خصم "+d.discount+" د"}<br><small>${a}</small></span><b class="${d.points>0?"p":"m"}">${d.points>0?"+":""}${d.points}</b></li>`}).join("")||"<li><small>ما في عمليات لسا</small></li>"}))});
 </script></body></html>

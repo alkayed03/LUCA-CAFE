@@ -109,6 +109,16 @@ const REWARDS={coffee:{n:"فنجان قهوة",p:20},juice:{n:"عصير فريش
 /* === ربط Google Sheet: الصق رابط الـ Web App هون === */
 const SHEET_URL="https://script.google.com/macros/s/AKfycbwMKuUGNWDK0TshV9VaMCYgEymconAea1iAPAegZjM99bRd4b0pSHPPeFJU0DlSwr1idA/exec";            // مثال: https://script.google.com/macros/s/XXXX/exec
 const SHEET_KEY="2021LUCA"; // لازم تطابق KEY بسكربت الشيت
+/* نقاط بصلاحية شهر من تاريخ كسبها (دفعات lots) */
+const LEGACY=new Date("2026-12-04T00:00:00+03:00").getTime(); // النقاط القديمة قبل التحديث تنتهي بعد شهر من هذا التاريخ
+const dk=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Amman"}).format(new Date(t));
+const expOf=t=>{const d=new Date(t),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d.getTime()};
+const sum=L=>L.reduce((a,x)=>a+x.p,0);
+const live=d=>{const L=Array.isArray(d.lots)?d.lots:(d.points>0?[{t:LEGACY,p:d.points}]:[]);return L.filter(x=>x.p>0&&expOf(x.t)>Date.now()).map(x=>({t:x.t,p:x.p})).sort((a,b)=>a.t-b.t)};
+const adj=(d,delta)=>{const before=Array.isArray(d.lots)?sum(d.lots):(d.points||0);let L=live(d);const exp=before-sum(L);
+ if(delta>0){const last=L[L.length-1];if(last&&dk(last.t)===dk(Date.now()))last.p+=delta;else L.push({t:Date.now(),p:delta})}
+ else{let n=-delta;if(sum(L)<n)return null;for(const x of L){const u=Math.min(x.p,n);x.p-=u;n-=u;if(!n)break}L=L.filter(x=>x.p>0)}
+ return{L,p:sum(L),exp}};
 let amtS="",redN=0,uid=null,cur=0,scanner=null,busy=false,cname="",cphone="";
 async function logSheet(r){
   if(!SHEET_URL){console.error("Google Sheets: SHEET_URL is empty");return false;}
@@ -138,8 +148,8 @@ $("#cam").onclick=startCam;
 async function load(id,rew){if(busy)return;busy=true;$("#err").textContent="";
  try{const s=await getDoc(doc(db,"customers",id));if(!s.exists()){$("#err").textContent="هذا الكود مش مسجل عندنا";return}show(id,s.data(),rew)}
  catch{$("#err").textContent="ما قدرت أقرأ الحساب. تأكد إنك داخل بحساب الكاشير."}finally{busy=false}}
-function show(id,d,rew){uid=id;cur=d.points;cname=d.name;cphone="0"+d.phone.slice(3);stopCam();$("#scanBox").classList.add("hid");$("#cus").classList.remove("hid");
- $("#cn").textContent=d.name;$("#av").textContent=d.name.trim().charAt(0);$("#cp").textContent="0"+d.phone.slice(3);$("#cpts").textContent=d.points;tab(rew?"rew":"add");calc();loadRew()}
+function show(id,d,rew){uid=id;cur=sum(live(d));cname=d.name;cphone="0"+d.phone.slice(3);stopCam();$("#scanBox").classList.add("hid");$("#cus").classList.remove("hid");
+ $("#cn").textContent=d.name;$("#av").textContent=d.name.trim().charAt(0);$("#cp").textContent="0"+d.phone.slice(3);$("#cpts").textContent=cur;tab(rew?"rew":"add");calc();loadRew()}
 $("#find").onclick=async()=>{$("#err").textContent="";const p=norm($("#ph").value);if(!p)return;
  try{const s=await getDocs(query(collection(db,"customers"),where("phone","==",p)));s.empty?$("#err").textContent="ما لقيت زبون بهالرقم":show(s.docs[0].id,s.docs[0].data())}catch{$("#err").textContent="صار خطأ بالبحث، جرب مرة ثانية"}};
 function tab(t){$$(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$("#tAdd").classList.toggle("hid",t!=="add");$("#tUse").classList.toggle("hid",t!=="use");$("#tRew").classList.toggle("hid",t!=="rew")}
@@ -166,15 +176,15 @@ async function loadRew(){const box=$("#rlist");if(!uid)return;
 async function giveReward(rid){const cr=doc(db,"customers",uid),rr=doc(db,"customers",uid,"redeems",rid);$$("#rlist button").forEach(b=>b.disabled=true);
  try{const out=await runTransaction(db,async tx=>{const c=await tx.get(cr),r=await tx.get(rr);if(!r.exists())throw new Error("gone");const d=r.data(),rw=REWARDS[d.rewardId];
    if(d.status!=="pending"||!rw)throw new Error("used");if(d.createdAt&&Date.now()-d.createdAt.toMillis()>EXP)throw new Error("exp");
-   const p=c.data().points-rw.p;if(p<0)throw new Error("neg");
-   tx.update(cr,{points:p});tx.update(rr,{status:"used",usedAt:serverTimestamp(),by:auth.currentUser.email});
+   const o=adj(c.data(),-rw.p);if(!o)throw new Error("neg");const p=o.p;
+   tx.update(cr,{points:p,lots:o.L});if(o.exp>0)tx.set(doc(collection(db,"customers",uid,"log")),{type:"expire",points:-o.exp,at:serverTimestamp(),by:auth.currentUser.email});tx.update(rr,{status:"used",usedAt:serverTimestamp(),by:auth.currentUser.email});
    tx.set(doc(collection(db,"customers",uid,"log")),{type:"reward",reward:rw.n,points:-rw.p,at:serverTimestamp(),by:auth.currentUser.email});return{p,n:rw.n,pts:rw.p}});
   cur=out.p;$("#cpts").textContent=out.p;calc();toast("تم تسليم "+out.n+" ✓ الرصيد: "+out.p);logSheet({type:"تسليم جائزة",detail:out.n,points:-out.pts,balance:out.p})}
  catch(e){toast({neg:"الرصيد ما بكفي",exp:"انتهت صلاحية الكود",used:"هذا الطلب انستخدم قبل",gone:"الزبون ألغى الطلب"}[e.message]||"فشلت العملية ("+(e.code||e.message)+")");console.error("giveReward",e)}
  loadRew()}
 async function apply(delta,extra){const ref=doc(db,"customers",uid);$("#add").disabled=$("#use").disabled=true;
- try{const n=await runTransaction(db,async tx=>{const s=await tx.get(ref),p=s.data().points+delta;if(p<0)throw new Error("neg");
-  tx.update(ref,{points:p});tx.set(doc(collection(db,"customers",uid,"log")),{points:delta,at:serverTimestamp(),by:auth.currentUser.email,...extra});return p});
+ try{const n=await runTransaction(db,async tx=>{const s=await tx.get(ref),o=adj(s.data(),delta);if(!o)throw new Error("neg");const p=o.p;
+  tx.update(ref,{points:p,lots:o.L});if(o.exp>0)tx.set(doc(collection(db,"customers",uid,"log")),{type:"expire",points:-o.exp,at:serverTimestamp(),by:auth.currentUser.email});tx.set(doc(collection(db,"customers",uid,"log")),{points:delta,at:serverTimestamp(),by:auth.currentUser.email,...extra});return p});
   cur=n;const e=$("#cpts");e.textContent=n;e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump");
   logSheet(extra.type==="earn"?{type:"إضافة نقاط",detail:"فاتورة "+extra.amount+" د",points:delta,balance:n}:{type:"خصم من الفاتورة",detail:"خصم "+extra.discount+" د",points:delta,balance:n});amtS="";redN=0;calc();toast("تمت العملية ✓ الرصيد الجديد: "+n)}
  catch(e){$("#err").textContent="";toast(e.message==="neg"?"الرصيد ما بكفي":"فشلت العملية ("+(e.code||e.message)+")");console.error("apply",e);calc()}}
