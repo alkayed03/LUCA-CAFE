@@ -62,7 +62,7 @@ input::placeholder{color:#7d6a5b}input:focus{border-color:var(--gold);outline:no
 
 <div id="login" class="card"><img src="images/luca-logo.png" alt="LUCA"><h2>كاشير لوكا</h2><p>سجّل دخولك بحساب الكاشير</p>
 <input id="em" type="email" placeholder="الإيميل" autocomplete="username"><input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password" style="margin-top:10px">
-<button class="pri" id="in">دخول</button><button class="gh" id="fg" style="width:100%;margin-top:10px">نسيت كلمة السر؟</button><div class="err" id="le"></div></div>
+<button class="pri" id="in">دخول</button><div class="err" id="le"></div></div>
 
 <div id="app" class="hid">
  <div class="bar"><img src="images/luca-logo.png" alt=""><h1>نقاط الزبائن</h1><button class="ib" id="out">خروج</button></div>
@@ -97,7 +97,7 @@ input::placeholder{color:#7d6a5b}input:focus{border-color:var(--gold);outline:no
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,doc,getDoc,getDocs,collection,query,where,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAbfu5_nrZ2E_06eNYeYk7RL0SwLtzhCTk",authDomain:"luca-cafe.firebaseapp.com",projectId:"luca-cafe",appId:"1:576729730989:web:80ea8d4395c1de91189b24"});
 const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -109,7 +109,7 @@ const REWARDS={coffee:{n:"فنجان قهوة",p:20},juice:{n:"عصير فريش
 /* === ربط Google Sheet: الصق رابط الـ Web App هون === */
 const SHEET_URL="https://script.google.com/macros/s/AKfycbwMKuUGNWDK0TshV9VaMCYgEymconAea1iAPAegZjM99bRd4b0pSHPPeFJU0DlSwr1idA/exec";            // مثال: https://script.google.com/macros/s/XXXX/exec
 const SHEET_KEY="2021LUCA"; // لازم تطابق KEY بسكربت الشيت
-const CYC=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Amman"}).format(new Date()).slice(0,7); // مفتاح الشهر الحالي مثل 2026-12 (بتوقيت عمّان)
+const CYC=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Amman"}).format(new Date()).slice(0,7); // مفتاح الشهر الحالي (بتوقيت عمّان)
 let amtS="",redN=0,uid=null,cur=0,scanner=null,busy=false,cname="",cphone="";
 async function logSheet(r){
   if(!SHEET_URL){console.error("Google Sheets: SHEET_URL is empty");return false;}
@@ -127,14 +127,7 @@ async function logSheet(r){
 }
 const toast=m=>{const t=$("#t");t.textContent=m;t.classList.remove("hid");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add("hid"),3500)};
 const norm=p=>{p=p.replace(/\D/g,"");if(p.startsWith("00"))p=p.slice(2);if(p.startsWith("0"))p="962"+p.slice(1);return p};
-$("#in").onclick=async()=>{const b=$("#in"),le=$("#le");le.style.color="";le.textContent="";b.disabled=true;b.textContent="جاري الدخول…";
- try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}
- catch(x){le.textContent=/network/.test(x.code||"")?"تأكد من اتصال الإنترنت وجرب مرة ثانية":/too-many/.test(x.code||"")?"محاولات كثيرة، استنى شوي وجرب":"الإيميل أو كلمة السر غلط"}
- finally{b.disabled=false;b.textContent="دخول"}};
-$("#fg").onclick=async()=>{const le=$("#le"),em=$("#em").value.trim();le.style.color="";
- if(!em){le.textContent="اكتب الإيميل فوق أول، وبعدين اضغط نسيت كلمة السر";return}
- try{await sendPasswordResetEmail(auth,em);le.style.color="var(--ok)";le.textContent="إذا الإيميل مسجل رح توصلك رسالة لإعادة تعيين كلمة السر. شوف الـ Spam كمان."}
- catch(x){le.textContent=/network/.test(x.code||"")?"تأكد من اتصال الإنترنت":/invalid-email/.test(x.code||"")?"الإيميل مش مكتوب صح":"ما قدرت أبعت الرسالة، جرب مرة ثانية"}};
+$("#in").onclick=async()=>{$("#le").textContent="";try{await signInWithEmailAndPassword(auth,$("#em").value,$("#pw").value)}catch{$("#le").textContent="الإيميل أو كلمة السر غلط"}};
 $("#pw").onkeydown=e=>{if(e.key==="Enter")$("#in").click()};
 $("#out").onclick=()=>{stopCam();signOut(auth)};
 onAuthStateChanged(auth,u=>{$("#login").classList.toggle("hid",!!u);$("#app").classList.toggle("hid",!u)});
@@ -182,8 +175,7 @@ async function giveReward(rid){const cr=doc(db,"customers",uid),rr=doc(db,"custo
  loadRew()}
 async function apply(delta,extra){const ref=doc(db,"customers",uid);$("#add").disabled=$("#use").disabled=true;
  try{const n=await runTransaction(db,async tx=>{const s=await tx.get(ref),sd=s.data(),st=sd.cycle&&sd.cycle!==CYC(),p=(st?0:sd.points)+delta;if(p<0)throw new Error("neg");
-  tx.update(ref,{points:p,cycle:CYC()});if(st&&sd.points>0)tx.set(doc(collection(db,"customers",uid,"log")),{type:"reset",points:-sd.points,at:serverTimestamp(),by:auth.currentUser.email});
-  tx.set(doc(collection(db,"customers",uid,"log")),{points:delta,at:serverTimestamp(),by:auth.currentUser.email,...extra});return p});
+  tx.update(ref,{points:p,cycle:CYC()});if(st&&sd.points>0)tx.set(doc(collection(db,"customers",uid,"log")),{type:"reset",points:-sd.points,at:serverTimestamp(),by:auth.currentUser.email});tx.set(doc(collection(db,"customers",uid,"log")),{points:delta,at:serverTimestamp(),by:auth.currentUser.email,...extra});return p});
   cur=n;const e=$("#cpts");e.textContent=n;e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump");
   logSheet(extra.type==="earn"?{type:"إضافة نقاط",detail:"فاتورة "+extra.amount+" د",points:delta,balance:n}:{type:"خصم من الفاتورة",detail:"خصم "+extra.discount+" د",points:delta,balance:n});amtS="";redN=0;calc();toast("تمت العملية ✓ الرصيد الجديد: "+n)}
  catch(e){$("#err").textContent="";toast(e.message==="neg"?"الرصيد ما بكفي":"فشلت العملية ("+(e.code||e.message)+")");console.error("apply",e);calc()}}
